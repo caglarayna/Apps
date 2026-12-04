@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Uygulamalarım — Kişisel Hub</title>
+
+  <!-- iOS ve Android Ana Ekrana Ekleme (Tam Ekran Uygulama Görünümü) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Uygulamalarım" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0B1120" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F8FAFC" media="(prefers-color-scheme: light)" />
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 4px 24px -6px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04)',
+            'card-dark': '0 8px 30px -8px rgba(0, 0, 0, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Yumuşak giriş animasyonları ve güvenli alan desteği */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .safe-top {
+      padding-top: max(1rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B1120] dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-amber-300 selection:text-slate-950">
+
+  <!-- Arka Plan Yumuşak Işık Efekti -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-24 -right-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-amber-400/15 dark:bg-amber-500/10 blur-3xl"></div>
+    <div class="absolute top-1/3 -left-24 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-blue-500/10 dark:bg-indigo-500/10 blur-3xl"></div>
+  </div>
+
+  <!-- Ana Kapsayıcı -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 safe-top safe-bottom">
+
+    <!-- Üst Başlık ve Araç Çubuğu -->
+    <header class="flex items-start sm:items-center justify-between gap-4 pt-3 pb-6">
+      <div>
+        <p id="dateGreeting" class="text-xs sm:text-sm font-semibold text-amber-600 dark:text-amber-400 tracking-wide">
+          Hoş geldin
+        </p>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
+          Uygulamalarım
+        </h1>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- GitHub Otomatik Yenileme Butonu -->
+        <button
+          id="syncGithubBtn"
+          type="button"
+          title="GitHub klasöründeki yeni dosyaları tara"
+          class="p-2.5 sm:px-3.5 sm:py-2.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-amber-400 dark:hover:border-amber-500 transition-all shadow-xs flex items-center gap-2 text-xs font-bold"
+        >
+          <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span class="hidden sm:inline">Yeni Dosya Tara</span>
+        </button>
+
+        <!-- Manuel Kısayol / Uygulama Ekle Butonu -->
+        <button
+          id="openAddModalBtn"
+          type="button"
+          class="p-2.5 sm:px-4 sm:py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 transition-all shadow-xs flex items-center gap-1.5 text-xs font-extrabold"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden sm:inline">Uygulama Ekle</span>
+        </button>
+
+        <!-- Tema Geçiş Butonu -->
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Temayı değiştir"
+          class="p-2.5 rounded-2xl bg-white dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 hover:border-amber-400 transition-all shadow-xs"
+        >
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Arama ve Kategori Filtre Çubuğu -->
+    <section class="mb-6 space-y-3">
+      <div class="relative">
+        <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Uygulamalarında ara..."
+          class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-white dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 shadow-card dark:shadow-card-dark transition-all"
+        />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+          ✕
+        </button>
+      </div>
+
+      <!-- Dinamik Kategori Çipleri -->
+      <div id="categoryBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- JS ile doldurulur -->
+      </div>
+    </section>
+
+    <!-- Uygulama Kartları Grid Alanı -->
+    <main>
+      <div class="flex items-center justify-between mb-3.5 px-1">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Yüklü Uygulamalar (<span id="appCountBadge">1</span>)
+        </h2>
+        <span id="syncStatusText" class="text-[11px] font-medium text-slate-400 dark:text-slate-500">
+          GitHub otomatik takip aktif
+        </span>
+      </div>
+
+      <div id="appsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Uygulama kutucukları JS ile render edilir -->
+      </div>
+
+      <!-- Arama Sonucu Boşsa -->
+      <div id="emptyState" class="hidden bg-white dark:bg-[#131C31] rounded-3xl p-10 text-center border border-slate-200/80 dark:border-slate-800 mt-4">
+        <div class="text-3xl mb-2">🔍</div>
+        <p class="font-bold text-slate-800 dark:text-slate-200">Eşleşen uygulama bulunamadı.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Arama metnini temizleyin veya yeni bir uygulama ekleyin.</p>
+      </div>
+    </main>
+
+    <!-- Yeni Uygulama Nasıl Eklenir? Mini Yardım Kartı -->
+    <section class="mt-10">
+      <details class="group bg-white/80 dark:bg-[#131C31]/80 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
+        <summary class="cursor-pointer list-none flex items-center justify-between gap-3 select-none">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base">
+              💡
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">İleride yeni uygulama yaptığımda ne yapmalıyım?</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Kod düzenlemeden 15 saniyede buraya ekleme rehberi</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-open:rotate-180 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+          </svg>
+        </summary>
+        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2.5 leading-relaxed">
+          <p><strong>1.</strong> Yeni yaptığımız <code class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-xs">.html</code> dosyasını GitHub'daki <strong>Apps</strong> klasörüne yükle (ör. <code class="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 font-mono text-xs">butce.html</code>).</p>
+          <p><strong>2.</strong> 1 dakika sonra bu ana menüyü açıp üstteki <strong>Yeni Dosya Tara</strong> butonuna dokun; yüklediğin dosya burada otomatik olarak kutucuk halinde belirecek!</p>
+          <p><strong>3.</strong> İstersen kutucuğun sağ üstündeki <strong>kalem (✎)</strong> simgesine dokunup ona Türkçe isim, emoji ve renk verebilirsin.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- Alt Bilgi -->
+    <footer class="mt-8 text-center text-[11px] text-slate-400 dark:text-slate-500">
+      Kişisel Uygulama Merkezi • <span id="repoBadge">caglarayna/Apps</span>
+    </footer>
+  </div>
+
+  <!-- Uygulama Ekle / Düzenle Modalı -->
+  <div id="appModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full sm:max-w-md bg-white dark:bg-[#131C31] rounded-t-3xl sm:rounded-3xl p-6 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl animate-fade-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-5">
+        <h2 id="modalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Uygulama Ekle</h2>
+        <button id="closeModalBtn" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+          ✕
+        </button>
+      </div>
+
+      <form id="appForm" class="space-y-4">
+        <input type="hidden" id="editAppId" />
+
+        <div>
+          <label for="appNameInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Uygulama Adı</label>
+          <input
+            id="appNameInput"
+            type="text"
+            required
+            placeholder="Örn: Bütçe Takip"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+          />
+        </div>
+
+        <div>
+          <label for="appFileInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Dosya Adı veya Bağlantı</label>
+          <input
+            id="appFileInput"
+            type="text"
+            required
+            placeholder="Örn: butce.html"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">GitHub klasöründeki dosya adını yazman yeterli (büyük/küçük harfe dikkat).</p>
+        </div>
+
+        <div>
+          <label for="appDescInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Kısa Açıklama</label>
+          <input
+            id="appDescInput"
+            type="text"
+            placeholder="Örn: Günlük harcama ve birikim takibi"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="appCategoryInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Kategori</label>
+            <select
+              id="appCategoryInput"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            >
+              <option value="Eğitim">Eğitim</option>
+              <option value="Üretkenlik">Üretkenlik</option>
+              <option value="Finans">Finans</option>
+              <option value="Sağlık">Sağlık</option>
+              <option value="Oyun">Oyun</option>
+              <option value="Araçlar">Araçlar</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="appEmojiInput" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">İkon (Emoji)</label>
+            <input
+              id="appEmojiInput"
+              type="text"
+              maxlength="4"
+              value="🚀"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            />
+          </div>
+        </div>
+
+        <!-- Renk Teması Seçici -->
+        <div>
+          <span class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Kart Rengi</span>
+          <div id="colorPickerRow" class="flex items-center gap-2.5 flex-wrap">
+            <!-- JS ile doldurulur -->
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 pt-3">
+          <button
+            id="deleteAppBtn"
+            type="button"
+            class="hidden px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 font-bold text-xs transition-colors"
+          >
+            Kaldır
+          </button>
+          <button
+            type="submit"
+            class="flex-1 py-3 px-5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm shadow-sm transition-colors"
+          >
+            Kaydet
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bildirim (Toast) Alanı -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    /* =========================================================================
+       1. YAPILANDIRMA VE VARSAYILAN UYGULAMALAR
+       ========================================================================= */
+    const STORAGE_KEY = 'caglar_app_hub_v1';
+
+    // Renk paleti seçenekleri (Tailwind gradient sınıfları)
+    const COLOR_THEMES = {
+      amber:   { label: 'Altın',   grad: 'from-amber-500 to-orange-600',   dot: 'bg-amber-500' },
+      blue:    { label: 'Mavi',    grad: 'from-blue-500 to-indigo-600',    dot: 'bg-blue-500' },
+      emerald: { label: 'Zümrüt',  grad: 'from-emerald-500 to-teal-600',   dot: 'bg-emerald-500' },
+      purple:  { label: 'Mor',     grad: 'from-purple-500 to-fuchsia-600', dot: 'bg-purple-500' },
+      rose:    { label: 'Gül',     grad: 'from-rose-500 to-pink-600',      dot: 'bg-rose-500' },
+      slate:   { label: 'Koyu',    grad: 'from-slate-700 to-slate-900',    dot: 'bg-slate-700' }
+    };
+
+    // Varsayılan (yerleşik) uygulamalar — yeni uygulamalar koddan da eklenebilir
+    const DEFAULT_APPS = [
+      {
+        id: 'wordroot.html',
+        name: 'WordRoot',
+        file: 'wordroot.html',
+        desc: 'Latince ve Yunanca köklerle İngilizce kelimeler, 3D kartlar ve testler',
+        category: 'Eğitim',
+        emoji: '🌱',
+        color: 'amber',
+        pinned: true
+      }
+    ];
+
+    // GitHub kullanıcı adı ve klasör adını URL'den otomatik algıla (varsayılan: caglarayna/Apps)
+    function detectGitHubRepo() {
+      try {
+        const host = window.location.hostname || '';
+        const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
+        if (host.endsWith('.github.io')) {
+          const owner = host.replace('.github.io', '');
+          const repo = pathParts[0] || `${owner}.github.io`;
+          return { owner, repo };
+        }
+      } catch (e) {}
+      return { owner: 'caglarayna', repo: 'Apps' };
+    }
+
+    const REPO_INFO = detectGitHubRepo();
+
+    /* =========================================================================
+       2. DURUM (STATE) VE LOCALSTORAGE YÖNETİMİ
+       ========================================================================= */
+    function loadSavedState() {
+      const defaults = {
+        customApps: [],      // Kullanıcının eklediği veya özelleştirdiği kartlar
+        hiddenFiles: [],     // Kullanıcının gizlediği otomatik keşfedilmiş dosyalar
+        discoveredApps: [],  // GitHub API ile bulunan diğer .html dosyaları
+        theme: null
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        return { ...defaults, ...JSON.parse(raw) };
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    const hubState = {
+      persisted: loadSavedState(),
+      search: '',
+      activeCategory: 'Tümü',
+      selectedColor: 'amber',
+      syncing: false
+    };
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hubState.persisted));
+      } catch (e) {}
+    }
+
+    // Varsayılan + otomatik keşfedilen + kullanıcı özelleştirmelerini birleştir
+    function getMergedApps() {
+      const map = new Map();
+
+      // 1. Yerleşik uygulamalar
+      DEFAULT_APPS.forEach(app => {
+        map.set(app.file.toLowerCase(), { ...app, source: 'builtin' });
+      });
+
+      // 2. GitHub'dan otomatik keşfedilen .html dosyaları
+      (hubState.persisted.discoveredApps || []).forEach(app => {
+        const key = app.file.toLowerCase();
+        if (!map.has(key) && !(hubState.persisted.hiddenFiles || []).includes(key)) {
+          map.set(key, { ...app, source: 'github' });
+        }
+      });
+
+      // 3. Kullanıcının eklediği veya düzenlediği kartlar (üzerine yazar)
+      (hubState.persisted.customApps || []).forEach(app => {
+        const key = app.file.toLowerCase();
+        map.set(key, { ...app, source: 'custom' });
+      });
+
+      return Array.from(map.values());
+    }
+
+    /* =========================================================================
+       3. YARDIMCI FONKSİYONLAR (GÜVENLİK, TARİH, TOAST, TEMA)
+       ========================================================================= */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function prettifyFilename(filename) {
+      return filename
+        .replace(/\.html?$/i, '')
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, ch => ch.toLocaleUpperCase('tr-TR'));
+    }
+
+    function updateGreeting() {
+      const now = new Date();
+      const hour = now.getHours();
+      let greet = 'İyi günler';
+      if (hour >= 5 && hour < 12) greet = 'Günaydın';
+      else if (hour >= 12 && hour < 18) greet = 'İyi günler';
+      else if (hour >= 18 && hour < 23) greet = 'İyi akşamlar';
+      else greet = 'İyi geceler';
+
+      const dateStr = now.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      const el = document.getElementById('dateGreeting');
+      if (el) el.textContent = `${greet} • ${dateStr}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        error: 'bg-rose-600 text-white border-rose-500',
+        info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-semibold animate-fade-up ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function initTheme() {
+      const saved = hubState.persisted.theme;
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const useDark = saved ? saved === 'dark' : prefersDark;
+      document.documentElement.classList.toggle('dark', useDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      hubState.persisted.theme = isDark ? 'dark' : 'light';
+      persistState();
+    }
+
+    /* =========================================================================
+       4. GITHUB REPO OTOMATİK DOSYA TARAMA (YENİ .HTML UYGULAMALARI İÇİN)
+       ========================================================================= */
+    async function syncFromGitHub(isManual = false) {
+      if (hubState.syncing) return;
+      hubState.syncing = true;
+
+      const icon = document.getElementById('syncIcon');
+      const statusEl = document.getElementById('syncStatusText');
+      if (icon) icon.classList.add('animate-spin');
+      if (statusEl) statusEl.textContent = 'GitHub taranıyor...';
+
+      try {
+        const url = `https://api.github.com/repos/${encodeURIComponent(REPO_INFO.owner)}/${encodeURIComponent(REPO_INFO.repo)}/contents`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github.v3+json' } });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const files = await res.json();
+        if (!Array.isArray(files)) throw new Error('Geçersiz yanıt');
+
+        const paletteKeys = Object.keys(COLOR_THEMES);
+        const htmlFiles = files.filter(f =>
+          f.type === 'file' &&
+          /\.html?$/i.test(f.name) &&
+          f.name.toLowerCase() !== 'index.html'
+        );
+
+        const prevCount = (hubState.persisted.discoveredApps || []).length;
+        const discovered = htmlFiles.map((f, idx) => ({
+          id: f.name.toLowerCase(),
+          name: prettifyFilename(f.name),
+          file: f.name,
+          desc: 'GitHub klasöründen otomatik eklendi — düzenlemek için kaleme dokun',
+          category: 'Araçlar',
+          emoji: '✨',
+          color: paletteKeys[(idx + 1) % paletteKeys.length],
+          isAuto: true
+        }));
+
+        hubState.persisted.discoveredApps = discovered;
+        persistState();
+        renderHub();
+
+        if (statusEl) statusEl.textContent = `Güncel (${htmlFiles.length} dosya bulundu)`;
+        if (isManual) {
+          const diff = discovered.length - prevCount;
+          if (diff > 0) {
+            showToast(`${diff} yeni uygulama bulundu ve eklendi!`, 'success');
+          } else {
+            showToast(`Klasör tarandı, tüm uygulamalar (${htmlFiles.length}) güncel.`, 'info');
+          }
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Yerel liste gösteriliyor';
+        if (isManual) {
+          showToast('GitHub taraması şu an yapılamadı. Manuel ekleyebilirsin.', 'error');
+        }
+      } finally {
+        hubState.syncing = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    /* =========================================================================
+       5. ARAYÜZ RENDER FONKSİYONLARI
+       ========================================================================= */
+    function buildAppHref(fileOrUrl) {
+      const clean = (fileOrUrl || '').trim();
+      if (/^https?:\/\//i.test(clean)) return clean;
+      return `./${clean.replace(/^\.?\//, '')}`;
+    }
+
+    function renderHub() {
+      const allApps = getMergedApps();
+      const query = hubState.search.trim().toLowerCase();
+
+      // Dinamik kategorileri oluştur
+      const categories = ['Tümü', ...Array.from(new Set(allApps.map(a => a.category || 'Araçlar')))];
+      if (!categories.includes(hubState.activeCategory)) {
+        hubState.activeCategory = 'Tümü';
+      }
+
+      const catBar = document.getElementById('categoryBar');
+      if (catBar) {
+        catBar.innerHTML = categories.map(cat => {
+          const active = hubState.activeCategory === cat;
+          return `
+            <button data-cat="${escapeHtml(cat)}" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+              active
+                ? 'bg-amber-500 text-slate-950 shadow-xs'
+                : 'bg-white dark:bg-[#131C31] border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-amber-400'
+            }">
+              ${escapeHtml(cat)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Filtreleme
+      const filtered = allApps.filter(app => {
+        if (hubState.activeCategory !== 'Tümü' && (app.category || 'Araçlar') !== hubState.activeCategory) {
+          return false;
+        }
+        if (!query) return true;
+        return (
+          app.name.toLowerCase().includes(query) ||
+          (app.desc || '').toLowerCase().includes(query) ||
+          app.file.toLowerCase().includes(query) ||
+          (app.category || '').toLowerCase().includes(query)
+        );
+      });
+
+      const countEl = document.getElementById('appCountBadge');
+      if (countEl) countEl.textContent = filtered.length;
+
+      const grid = document.getElementById('appsGrid');
+      const emptyState = document.getElementById('emptyState');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(app => {
+        const theme = COLOR_THEMES[app.color] || COLOR_THEMES.amber;
+        const href = buildAppHref(app.file);
+        const isExternal = /^https?:\/\//i.test(app.file);
+
+        return `
+          <div class="group relative bg-white dark:bg-[#131C31] rounded-3xl border border-slate-200/80 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/70 shadow-card dark:shadow-card-dark transition-all duration-200 hover:-translate-y-0.5 overflow-hidden">
+            <!-- Düzenleme Butonu -->
+            <button
+              type="button"
+              data-edit-file="${escapeHtml(app.file)}"
+              title="Kartı düzenle"
+              class="edit-app-btn absolute top-3.5 right-3.5 z-10 p-2 rounded-xl bg-slate-100/90 dark:bg-slate-800/90 text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+              </svg>
+            </button>
+
+            <!-- Tıklanabilir Uygulama Alanı -->
+            <a
+              href="${escapeHtml(href)}"
+              ${isExternal ? 'target="_blank" rel="noopener noreferrer"' : ''}
+              class="block p-5 pr-12 h-full"
+            >
+              <div class="flex items-start gap-4">
+                <!-- Uygulama İkon Kutusu (Squircle) -->
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${theme.grad} flex items-center justify-center text-2xl shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                  <span>${escapeHtml(app.emoji || '🚀')}</span>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                      ${escapeHtml(app.category || 'Araçlar')}
+                    </span>
+                    ${app.isAuto ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Otomatik</span>` : ''}
+                  </div>
+
+                  <h3 class="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight mt-1.5 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors truncate">
+                    ${escapeHtml(app.name)}
+                  </h3>
+
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                    ${escapeHtml(app.desc || 'Başlatmak için dokun')}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Alt Açılış Çubuğu -->
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                <span class="font-mono text-[11px] text-slate-400 dark:text-slate-500 truncate">${escapeHtml(app.file)}</span>
+                <span class="font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  Aç
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                  </svg>
+                </span>
+              </div>
+            </a>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       6. MODAL (UYGULAMA EKLE / DÜZENLE) YÖNETİMİ
+       ========================================================================= */
+    function renderColorPicker() {
+      const row = document.getElementById('colorPickerRow');
+      if (!row) return;
+      row.innerHTML = Object.entries(COLOR_THEMES).map(([key, val]) => {
+        const active = hubState.selectedColor === key;
+        return `
+          <button
+            type="button"
+            data-color-pick="${key}"
+            title="${val.label}"
+            class="color-pick-btn w-8 h-8 rounded-full ${val.dot} transition-transform ${active ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-[#131C31] scale-110' : 'opacity-75 hover:opacity-100'}"
+          ></button>
+        `;
+      }).join('');
+    }
+
+    function openAppModal(fileToEdit = null) {
+      const modal = document.getElementById('appModal');
+      const titleEl = document.getElementById('modalTitle');
+      const deleteBtn = document.getElementById('deleteAppBtn');
+      const editIdInput = document.getElementById('editAppId');
+      const nameInput = document.getElementById('appNameInput');
+      const fileInput = document.getElementById('appFileInput');
+      const descInput = document.getElementById('appDescInput');
+      const catInput = document.getElementById('appCategoryInput');
+      const emojiInput = document.getElementById('appEmojiInput');
+
+      if (fileToEdit) {
+        const existing = getMergedApps().find(a => a.file.toLowerCase() === fileToEdit.toLowerCase());
+        if (existing) {
+          titleEl.textContent = 'Uygulamayı Düzenle';
+          editIdInput.value = existing.file.toLowerCase();
+          nameInput.value = existing.name;
+          fileInput.value = existing.file;
+          descInput.value = existing.desc || '';
+          catInput.value = existing.category || 'Araçlar';
+          emojiInput.value = existing.emoji || '🚀';
+          hubState.selectedColor = existing.color || 'amber';
+          // Yerleşik WordRoot dışındakiler kaldırılabilir
+          const isBuiltIn = DEFAULT_APPS.some(d => d.file.toLowerCase() === existing.file.toLowerCase());
+          deleteBtn.classList.toggle('hidden', isBuiltIn);
+        }
+      } else {
+        titleEl.textContent = 'Yeni Uygulama Ekle';
+        editIdInput.value = '';
+        nameInput.value = '';
+        fileInput.value = '';
+        descInput.value = '';
+        catInput.value = 'Araçlar';
+        emojiInput.value = '🚀';
+        hubState.selectedColor = 'blue';
+        deleteBtn.classList.add('hidden');
+      }
+
+      renderColorPicker();
+      modal.classList.remove('hidden');
+      nameInput.focus();
+    }
+
+    function closeAppModal() {
+      document.getElementById('appModal')?.classList.add('hidden');
+    }
+
+    function saveAppFromModal(e) {
+      e.preventDefault();
+      const editKey = document.getElementById('editAppId').value.trim().toLowerCase();
+      const name = document.getElementById('appNameInput').value.trim();
+      const file = document.getElementById('appFileInput').value.trim();
+      const desc = document.getElementById('appDescInput').value.trim();
+      const category = document.getElementById('appCategoryInput').value;
+      const emoji = document.getElementById('appEmojiInput').value.trim() || '🚀';
+
+      if (!name || !file) {
+        showToast('Lütfen uygulama adı ve dosya adını girin.', 'error');
+        return;
+      }
+
+      const key = file.toLowerCase();
+      const customList = hubState.persisted.customApps || [];
+
+      // Eski kaydı (varsa) çıkar ve güncelini ekle
+      const filtered = customList.filter(a => a.file.toLowerCase() !== (editKey || key) && a.file.toLowerCase() !== key);
+      filtered.push({
+        id: key,
+        name,
+        file,
+        desc: desc || 'Kişisel web uygulaması',
+        category,
+        emoji,
+        color: hubState.selectedColor,
+        isAuto: false
+      });
+
+      // Eğer daha önce gizlenmişse gizlilerden çıkar
+      hubState.persisted.hiddenFiles = (hubState.persisted.hiddenFiles || []).filter(f => f !== key);
+      hubState.persisted.customApps = filtered;
+      persistState();
+
+      closeAppModal();
+      renderHub();
+      showToast(`"${name}" kaydedildi!`, 'success');
+    }
+
+    function deleteAppFromModal() {
+      const editKey = document.getElementById('editAppId').value.trim().toLowerCase();
+      if (!editKey) return;
+
+      hubState.persisted.customApps = (hubState.persisted.customApps || []).filter(a => a.file.toLowerCase() !== editKey);
+      if (!(hubState.persisted.hiddenFiles || []).includes(editKey)) {
+        hubState.persisted.hiddenFiles = [...(hubState.persisted.hiddenFiles || []), editKey];
+      }
+      persistState();
+      closeAppModal();
+      renderHub();
+      showToast('Uygulama menüden kaldırıldı.', 'info');
+    }
+
+    /* =========================================================================
+       7. OLAY DİNLEYİCİLERİ VE BAŞLATMA
+       ========================================================================= */
+    function bindEvents() {
+      document.getElementById('themeToggleBtn')?.addEventListener('click', toggleTheme);
+      document.getElementById('syncGithubBtn')?.addEventListener('click', () => syncFromGitHub(true));
+      document.getElementById('openAddModalBtn')?.addEventListener('click', () => openAppModal(null));
+      document.getElementById('closeModalBtn')?.addEventListener('click', closeAppModal);
+      document.getElementById('appForm')?.addEventListener('submit', saveAppFromModal);
+      document.getElementById('deleteAppBtn')?.addEventListener('click', deleteAppFromModal);
+
+      // Modal dışına tıklayınca kapat
+      document.getElementById('appModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'appModal') closeAppModal();
+      });
+
+      // Renk seçimi
+      document.getElementById('colorPickerRow')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.color-pick-btn');
+        if (!btn) return;
+        hubState.selectedColor = btn.dataset.colorPick;
+        renderColorPicker();
+      });
+
+      // Arama
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput?.addEventListener('input', (e) => {
+        hubState.search = e.target.value;
+        clearBtn?.classList.toggle('hidden', !hubState.search);
+        renderHub();
+      });
+      clearBtn?.addEventListener('click', () => {
+        hubState.search = '';
+        if (searchInput) searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderHub();
+      });
+
+      // Kategori seçimi
+      document.getElementById('categoryBar')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        hubState.activeCategory = btn.dataset.cat;
+        renderHub();
+      });
+
+      // Kart düzenleme butonu
+      document.getElementById('appsGrid')?.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.edit-app-btn');
+        if (!editBtn) return;
+        e.preventDefault();
+        e.stopPropagation();
+        openAppModal(editBtn.dataset.editFile);
+      });
+    }
+
+    // Başlangıç akışı
+    initTheme();
+    updateGreeting();
+    const repoBadge = document.getElementById('repoBadge');
+    if (repoBadge) repoBadge.textContent = `${REPO_INFO.owner}/${REPO_INFO.repo}`;
+    bindEvents();
+    renderHub();
+
+    // Sayfa açılışında GitHub klasöründeki yeni dosyaları arka planda sessizce kontrol et
+    syncFromGitHub(false);
+  </script>
+</body>
+</html>
